@@ -1,0 +1,32 @@
+[
+    {
+        "model": "tabnet",
+        "round": 1,
+        "model_file": "global_model_round_1.pt",
+        "sha256": "af1e3e6dfcd33483ad2c4d39822263a4acbf799cb1ea113d2dac18a7f8b74165"
+    },
+    {
+        "model": "tabnet",
+        "round": 2,
+        "model_file": "global_model_round_2.pt",
+        "sha256": "196a18e8cb2f514532f2edaaa59402379e97a68efdd181b2fa6e856359b17fa2"
+    },
+    {
+        "model": "tabnet",
+        "round": 3,
+        "model_file": "global_model_round_3.pt",
+        "sha256": "fcf3e968279f14eadba4c2b82f16278e15eb99e60800ca28cd55b85dc4b1ec0c"
+    },
+    {
+        "model": "tabnet",
+        "round": 4,
+        "model_file": "global_model_round_4.pt",
+        "sha256": "d7f1e2048e602764cba1de1f2e89baa64a46ef1816fe4cf07980088da9f800c5"
+    },
+    {
+        "model": "tabnet",
+        "round": 5,
+        "model_file": "global_model_round_5.pt",
+        "sha256": "576f9f381ae67dea493398de097be72b7cdffad01566d43b593df46248a3ee6e"
+    }
+]

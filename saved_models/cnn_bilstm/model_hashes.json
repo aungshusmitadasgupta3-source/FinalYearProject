@@ -1,0 +1,32 @@
+[
+    {
+        "model": "cnn_bilstm",
+        "round": 1,
+        "model_file": "global_model_round_1.pt",
+        "sha256": "1a1564c68dc55e7e8e602bbea405f99ac28f06e3dcc00a6d897099c4f489fae1"
+    },
+    {
+        "model": "cnn_bilstm",
+        "round": 2,
+        "model_file": "global_model_round_2.pt",
+        "sha256": "dbdee93445343597b03a8f32b0f3889681014ca83d39af3c11834aac619daa5d"
+    },
+    {
+        "model": "cnn_bilstm",
+        "round": 3,
+        "model_file": "global_model_round_3.pt",
+        "sha256": "dc41303ee272a09f0b3b4d6bc218fcf21a78ee94e5240a618161a6dd31751eaf"
+    },
+    {
+        "model": "cnn_bilstm",
+        "round": 4,
+        "model_file": "global_model_round_4.pt",
+        "sha256": "e9b6d8275bc8a516b45e957cf8ec1496db267ca8efce5cc097ab26ee47ed2a08"
+    },
+    {
+        "model": "cnn_bilstm",
+        "round": 5,
+        "model_file": "global_model_round_5.pt",
+        "sha256": "c774a80bb1852beba1e694fa9bc8ec570dd553df297f5e019eeb85183dfec0f4"
+    }
+]
