@@ -1,3 +1,4 @@
+import argparse
 import subprocess
 import sys
 import time
@@ -10,11 +11,13 @@ import flwr as fl
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
+from models.mlp_model import create_model
 from server.server import build_strategy, load_test_data
 
+DEFAULT_MODEL = "mlp"
 
-def plot_training_metrics(metrics_csv_path: Path, save_path: Path) -> None:
-    """Plot Accuracy, Precision, Recall, and F1-score progression across rounds."""
+
+def plot_training_metrics(metrics_csv_path: Path, save_path: Path, model_name: str) -> None:
     if not metrics_csv_path.exists():
         return
 
@@ -25,7 +28,7 @@ def plot_training_metrics(metrics_csv_path: Path, save_path: Path) -> None:
     plt.plot(df["round"], df["recall_weighted"] * 100, marker="^", label="Recall (%)")
     plt.plot(df["round"], df["f1_weighted"] * 100, marker="d", label="F1-Score (%)")
 
-    plt.title("Global Model Performance Across Federated Rounds (NSL-KDD, Non-IID α=0.5)")
+    plt.title(f"Global {model_name.upper()} Performance Across Rounds (NSL-KDD, Non-IID α=0.5)")
     plt.xlabel("Communication Round")
     plt.ylabel("Score (%)")
     plt.xticks(df["round"])
@@ -34,56 +37,68 @@ def plot_training_metrics(metrics_csv_path: Path, save_path: Path) -> None:
     plt.tight_layout()
     plt.savefig(save_path, dpi=300)
     plt.close()
-    print(f"Saved training metrics chart to: {save_path}")
 
 
-def main():
+def run_federated_experiment(model_name: str = DEFAULT_MODEL, num_rounds: int = 5) -> dict:
     torch.manual_seed(42)
     num_clients = 5
-    num_rounds = 5
     server_address = "127.0.0.1:8080"
 
     _, _, input_dim = load_test_data()
-    strategy = build_strategy(input_dim=input_dim, num_rounds=num_rounds)
+    sample_model = create_model(model_name=model_name, input_dim=input_dim, num_classes=5)
+    total_params = sum(p.numel() for p in sample_model.parameters() if p.requires_grad)
 
-    print("===============================================================")
-    print(" Starting Federated Learning NIDS (FedAvg + MLP, Multi-Process) ")
+    strategy = build_strategy(model_name=model_name, input_dim=input_dim, num_rounds=num_rounds)
+
+    print("\n=====================================================================")
+    print(f" Federated NIDS | Model: {model_name.upper()} | Trainable Params: {total_params:,}")
     print(f" Clients: {num_clients} | Rounds: {num_rounds} | Input Features: {input_dim}")
-    print("===============================================================")
+    print("=====================================================================")
 
-    # Launch the 5 institutional clients as independent background processes
+    start_time = time.time()
     client_processes = []
     for client_id in range(1, num_clients + 1):
         client_script = BASE_DIR / "clients" / f"client_{client_id}.py"
         proc = subprocess.Popen(
-            [sys.executable, str(client_script)],
+            [sys.executable, str(client_script), "--model", model_name],
             cwd=str(BASE_DIR),
         )
         client_processes.append(proc)
         time.sleep(0.3)
 
     try:
-        # Start the central Flower FedAvg server
         fl.server.start_server(
             server_address=server_address,
             config=fl.server.ServerConfig(num_rounds=num_rounds),
             strategy=strategy,
         )
     finally:
-        # Ensure all client processes exit cleanly
         for proc in client_processes:
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=5)
 
-    metrics_csv = BASE_DIR / "results" / "training_metrics.csv"
-    curves_png = BASE_DIR / "results" / "training_curves.png"
-    plot_training_metrics(metrics_csv, curves_png)
+    elapsed_sec = round(time.time() - start_time, 2)
+    metrics_csv = BASE_DIR / "results" / f"metrics_{model_name.lower()}.csv"
+    curves_png = BASE_DIR / "results" / f"curves_{model_name.lower()}.png"
+    plot_training_metrics(metrics_csv, curves_png, model_name)
 
-    print("\nFederated training complete! Outputs saved in:")
-    print(f"  - Models & Hashes : {BASE_DIR / 'saved_models'}")
-    print(f"  - Metrics & Plots : {BASE_DIR / 'results'}")
+    final_row = pd.read_csv(metrics_csv).iloc[-1].to_dict()
+    final_row["model"] = model_name.upper()
+    final_row["trainable_params"] = total_params
+    final_row["training_time_sec"] = elapsed_sec
+    return final_row
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--model",
+        type=str,
+        default=DEFAULT_MODEL,
+        choices=["mlp", "cnn_gru", "cnn_bilstm", "tabnet"],
+    )
+    parser.add_argument("--rounds", type=int, default=5)
+    args = parser.parse_args()
+
+    run_federated_experiment(model_name=args.model, num_rounds=args.rounds)

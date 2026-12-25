@@ -1,0 +1,6 @@
+﻿__pycache__/
+*.py[cod]
+.vscode/
+.env
+dataset/processed/train_processed.csv
+dataset/clients/client_*.csv
