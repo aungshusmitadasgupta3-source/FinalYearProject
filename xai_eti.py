@@ -35,7 +35,7 @@ mpl.rcParams.update({
 })
 
 
-def load_data_and_model(checkpoint_rel_path: str = "saved_models/global_model_round_5.pt"):
+def load_data_and_model(checkpoint_rel_path: str = "saved_models/mlp/global_model_round_15.pt"):
     train_df = pd.read_csv(BASE_DIR / "dataset" / "processed" / "train_processed.csv")
     test_df = pd.read_csv(BASE_DIR / "dataset" / "processed" / "test_processed.csv")
 
@@ -63,7 +63,7 @@ def predict_proba_fn(model: torch.nn.Module, device: torch.device):
 
 
 def compute_overlap_topk(vec_a: np.ndarray, vec_b: np.ndarray, k: int = 15) -> float:
-    """Overlap coefficient |A ∩ B| / min(|A|, |B|) for top-k attributed features."""
+    """Overlap coefficient |A ∩ B| / k for top-k attributed features."""
     top_a = set(np.argsort(np.abs(vec_a))[-k:])
     top_b = set(np.argsort(np.abs(vec_b))[-k:])
     return len(top_a & top_b) / float(k)
@@ -123,15 +123,17 @@ def save_lime_plot(lime_exp, pred_class_name: str, confidence: float, sample_id:
     ax.axvline(0, color="#222222", linewidth=1.1)
 
     max_abs = float(np.max(np.abs(weights))) if len(weights) > 0 else 0.1
-    ax.set_xlim(-max_abs * 1.25, max_abs * 1.25)
+    ax.set_xlim(-max_abs * 1.28, max_abs * 1.28)
 
+    use_sci = max_abs < 1e-3
     for bar, w in zip(bars, weights):
         offset = max_abs * 0.025 if w >= 0 else -max_abs * 0.025
         ha = "left" if w >= 0 else "right"
+        label_str = f"{w:+.2e}" if use_sci else f"{w:+.4f}"
         ax.text(
             w + offset,
             bar.get_y() + bar.get_height() / 2,
-            f"{w:+.4f}",
+            label_str,
             va="center",
             ha=ha,
             fontsize=8.8,
@@ -229,7 +231,7 @@ def run_xai_and_eti(
     eval_probs = proba_fn(X_eval)
     eval_preds = np.argmax(eval_probs, axis=1)
 
-    # 1. Exact Gradient SHAP Explanations (Deterministic & high-stability on PyTorch MLP)
+    # 1. Gradient SHAP Explanations
     bg_indices = rng.choice(len(X_train), size=num_background, replace=False)
     bg_tensor = torch.tensor(X_train[bg_indices], dtype=torch.float32, device=device)
     eval_tensor = torch.tensor(X_eval, dtype=torch.float32, device=device)
@@ -246,14 +248,13 @@ def run_xai_and_eti(
     shap_noisy_arr = np.stack(shap_noisy_raw, axis=-1) if isinstance(shap_noisy_raw, list) else np.array(shap_noisy_raw)
     shap_noisy_attr = np.array([shap_noisy_arr[i, :, eval_preds[i]] for i in range(len(X_eval))])
 
-    # 2. Continuous-Space LIME Explanations (Aligned with continuous standardized features)
+    # 2. Continuous-Space LIME Explanations (Default dimensionality-scaled kernel_width)
     explainer_lime = LimeTabularExplainer(
         training_data=X_train,
         feature_names=feature_cols,
         class_names=CLASS_NAMES,
         mode="classification",
-        discretize_continuous=False,  # Matches continuous SHAP attribution space
-        kernel_width=1.5,              # Tight local neighborhood around standardized features
+        discretize_continuous=False,
         random_state=seed,
     )
 
@@ -261,9 +262,13 @@ def run_xai_and_eti(
     lime_fidelities = []
     attack_sample_exp = None
     attack_sample_meta = None
+    fallback_attack_exp = None
+    fallback_attack_meta = None
 
     for i in range(len(X_eval)):
         pred_cls = int(eval_preds[i])
+        pred_conf = float(eval_probs[i, pred_cls])
+
         exp = explainer_lime.explain_instance(
             data_row=X_eval[i],
             predict_fn=proba_fn,
@@ -274,31 +279,35 @@ def run_xai_and_eti(
         for feat_idx, weight in exp.as_map()[pred_cls]:
             lime_pred_attr[i, feat_idx] = weight
 
-        # Local point fidelity: agreement between LIME surrogate prediction & true MLP probability
-        true_p = float(eval_probs[i, pred_cls])
+        true_p = pred_conf
         local_p = float(exp.local_pred[0]) if hasattr(exp, "local_pred") else true_p
         point_fidelity = float(np.clip(1.0 - abs(true_p - local_p), 0.0, 1.0))
         r2_fidelity = float(np.clip(exp.score, 0.0, 1.0))
         lime_fidelities.append(0.5 * (point_fidelity + r2_fidelity))
 
-        if attack_sample_exp is None and pred_cls == 1:
+        # Prefer an attack sample with 70%-96% confidence so LIME weights are non-saturated
+        if pred_cls != 0 and 0.70 <= pred_conf <= 0.96 and attack_sample_exp is None:
             attack_sample_exp = exp
-            attack_sample_meta = (
-                CLASS_NAMES[pred_cls],
-                float(eval_probs[i, pred_cls]),
-                int(eval_indices[i]),
-            )
+            attack_sample_meta = (CLASS_NAMES[pred_cls], pred_conf, int(eval_indices[i]))
+
+        if pred_cls != 0 and fallback_attack_exp is None:
+            fallback_attack_exp = exp
+            fallback_attack_meta = (CLASS_NAMES[pred_cls], pred_conf, int(eval_indices[i]))
 
     if attack_sample_exp is None:
-        pred_cls = int(eval_preds[0])
-        attack_sample_exp = explainer_lime.explain_instance(
-            data_row=X_eval[0],
-            predict_fn=proba_fn,
-            labels=(pred_cls,),
-            num_features=len(feature_cols),
-            num_samples=2000,
-        )
-        attack_sample_meta = (CLASS_NAMES[pred_cls], float(eval_probs[0, pred_cls]), int(eval_indices[0]))
+        if fallback_attack_exp is not None:
+            attack_sample_exp = fallback_attack_exp
+            attack_sample_meta = fallback_attack_meta
+        else:
+            pred_cls = int(eval_preds[0])
+            attack_sample_exp = explainer_lime.explain_instance(
+                data_row=X_eval[0],
+                predict_fn=proba_fn,
+                labels=(pred_cls,),
+                num_features=len(feature_cols),
+                num_samples=2000,
+            )
+            attack_sample_meta = (CLASS_NAMES[pred_cls], float(eval_probs[0, pred_cls]), int(eval_indices[0]))
 
     # 3. Compute Explainability Trust Index (ETI) Metrics
     stability_scores = []
