@@ -144,9 +144,37 @@ python compare_models.py
 | **Client 4 (Institution D)** | 16,024 | 10,488 | 3,419 | 1,958 | 140 | 19 |
 | **Client 5 (Institution E)** | 27,287 | 4,028 | 21,881 | 1,364 | 3 | 11 |
 
+## Step 4: Blockchain Audit Logging & Off-Chain Storage
+
+Phase 6 / Step 4 integrates an immutable **Solidity (`AuditLogger.sol`)** smart contract deployed on a local **Hardhat** development blockchain (`127.0.0.1:8545`, Chain ID `31337`), **Web3.py**, **SHA-256** verification, and **local simulated off-chain storage** (with an optional local **IPFS Kubo** adapter).
+
+See [blockchain/README.md](blockchain/README.md) for complete setup, deployment, auditing, verification, testing, and benchmarking instructions.
+
+Quick start:
+
+```powershell
+# 1. Start local Hardhat node (Terminal 1)
+cd blockchain
+npx hardhat node --hostname 127.0.0.1 --port 8545
+
+# 2. Deploy, audit all 30 existing checkpoints, verify integrity & benchmark (Terminal 2)
+blockchain\.venv\Scripts\python.exe blockchain\deploy.py
+blockchain\.venv\Scripts\python.exe blockchain\model_audit.py --run-id retrospective_audit_v1
+blockchain\.venv\Scripts\python.exe blockchain\verify_integrity.py
+blockchain\.venv\Scripts\python.exe blockchain\benchmark.py --batch-sizes 10 25 50 100
+```
+
+Blockchain logging during future FL training is **disabled by default** and can be opted into via:
+
+```powershell
+python main.py --model mlp --rounds 5 --enable-blockchain --blockchain-run-id fl_live_v1
+```
+
+> **Note:** Local Hardhat is a single-node development chain (not a multi-node permissioned Clique PoA network). Local simulated off-chain storage is the tested default; the IPFS Kubo adapter is implemented for future local-daemon use only.
+
 ## Roadmap
 
 * [x] **Phase 1 & 2:** NSL-KDD preprocessing and Dirichlet ($\alpha = 0.5$) Non-IID partitioning
 * [x] **Phase 3 & 4:** Multi-process Flower (`FedAvg`) pipeline, SHA-256 model checkpointing, and 4-model comparative benchmarking
-* [ ] **Phase 5:** Post-hoc Explainable AI (**SHAP** & **LIME**) and **Explainability Trust Index (ETI)** evaluation
-* [ ] **Phase 6:** Smart contract & decentralized storage integration for immutable global model auditability
+* [x] **Phase 5:** Post-hoc Explainable AI (**SHAP** & **LIME**) and **Explainability Trust Index (ETI)** evaluation (with per-sample export hook added for audit logging)
+* [x] **Phase 6:** Smart contract (`AuditLogger.sol`), Web3.py integration, retrospective audit of 30 checkpoints, local simulated off-chain storage, integrity verification, and benchmarking (optional IPFS Kubo adapter awaiting local daemon)

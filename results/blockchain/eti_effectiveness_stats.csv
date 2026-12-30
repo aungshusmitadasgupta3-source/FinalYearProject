@@ -1,0 +1,15 @@
+group,count,mean,median,std,min,max,q25,q75
+All Evaluated Samples,50,0.622,0.6218,0.0678,0.4829,0.887,0.5828,0.6514
+Correct (Exact Multi-Class),33,0.613,0.6082,0.063,0.4829,0.7389,0.58,0.6511
+Incorrect (Exact Multi-Class),17,0.6397,0.6344,0.0751,0.5358,0.887,0.599,0.6515
+Attack TP (Binary: Attack->Attack),32,0.6096,0.6002,0.0659,0.4829,0.7389,0.5709,0.6482
+Attack TP (Exact: Attack->Same Attack),26,0.6078,0.5998,0.0679,0.4829,0.7389,0.5733,0.6415
+Attack Misclassified (Attack A->Attack B),6,0.6174,0.6211,0.0616,0.5358,0.6982,0.5737,0.658
+False Positive (Normal->Attack),3,0.6999,0.6339,0.1644,0.5788,0.887,0.6063,0.7604
+True Negative (Normal->Normal),7,0.632,0.6372,0.0378,0.5714,0.6782,0.6123,0.6564
+False Negative (Attack->Normal),8,0.6338,0.64,0.0213,0.5928,0.6575,0.6221,0.6476
+Predicted Class: Normal,15,0.633,0.6372,0.029,0.5714,0.6782,0.6213,0.6513
+Predicted Class: DoS,13,0.6047,0.5983,0.0254,0.5704,0.6432,0.5876,0.6275
+Predicted Class: Probe,10,0.6602,0.6834,0.0517,0.5788,0.7223,0.6244,0.6962
+Predicted Class: R2L,11,0.5688,0.5507,0.0776,0.4829,0.7389,0.5108,0.6002
+Predicted Class: U2R,1,0.887,0.887,0.0,0.887,0.887,0.887,0.887

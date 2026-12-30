@@ -1,0 +1,17 @@
+{
+  "contractName": "AuditLogger",
+  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+  "chainId": 31337,
+  "rpcUrl": "http://127.0.0.1:8545",
+  "networkName": "localhost",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "txHash": "0x771e8cb5c81a712a4d01cf06f7f3ef1e92821f2c19c8f97be89318a78fc2110b",
+  "blockNumber": 1,
+  "blockNumberBefore": 0,
+  "gasUsed": "2167392",
+  "effectiveGasPriceWei": "1107421875",
+  "deployLatencyMs": 29,
+  "deployedAtUtc": "2026-12-30T21:09:01.965Z",
+  "bytecodeHash": "0x11ffe27483a681935d597cce7657e4f0434817705c5e0374133ebe52c9a76444",
+  "etiThresholdScaled": 7500
+}

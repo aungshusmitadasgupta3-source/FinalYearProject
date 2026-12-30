@@ -1,0 +1,11 @@
+{
+    "model": "MLP (Round 15, Class-Weighted)",
+    "num_evaluated_samples": 50,
+    "top_k_features": 15,
+    "fidelity_score": 0.5518,
+    "stability_score": 0.8853,
+    "cross_method_consistency": 0.429,
+    "shap_lime_topk_overlap": 0.4573,
+    "shap_lime_rank_alignment": 0.4007,
+    "explainability_trust_index_ETI": 0.622
+}

@@ -1,6 +1,26 @@
-﻿__pycache__/
+__pycache__/
 *.py[cod]
 .vscode/
+pyrefly.toml
 .env
+.env.*
+*.key
+*.pem
 dataset/processed/train_processed.csv
 dataset/clients/client_*.csv
+
+# Python virtual environments
+.venv/
+venv/
+blockchain/.venv/
+
+# Node.js / Hardhat build & temp files
+blockchain/node_modules/
+blockchain/cache/
+blockchain/artifacts/
+blockchain/deployments/local_state/
+blockchain/pending_audits/
+blockchain/offchain_storage/temp/
+blockchain/offchain_storage/tamper_tests/
+*.log
+.pytest_cache/

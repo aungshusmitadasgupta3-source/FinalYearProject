@@ -1,0 +1,16 @@
+{
+  "name": "nids-fl-blockchain-audit",
+  "version": "1.0.0",
+  "description": "Hardhat smart contract workspace for Federated Learning NIDS blockchain audit logging",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "node": "hardhat node --hostname 127.0.0.1 --port 8545",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "5.0.0",
+    "hardhat": "2.28.0"
+  }
+}

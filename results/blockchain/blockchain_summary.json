@@ -1,0 +1,251 @@
+{
+  "generated_at_utc": "2026-12-30T21:17:31.756748+00:00",
+  "network_environment": {
+    "type": "Local Hardhat development blockchain (NOT a multi-node Clique PoA network)",
+    "rpc_url": "http://127.0.0.1:8545",
+    "chain_id": 31337,
+    "contract_address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "deploy_tx_hash": "0x771e8cb5c81a712a4d01cf06f7f3ef1e92821f2c19c8f97be89318a78fc2110b",
+    "deploy_gas_used": 2167392,
+    "deploy_latency_ms": 29,
+    "storage_mode_tested": "local_simulated",
+    "ipfs_kubo_status": "adapter_implemented_untested_no_local_daemon"
+  },
+  "onchain_totals": {
+    "model_updates": 36,
+    "decisions": 423
+  },
+  "gas_consumption": {
+    "deployment_gas": 2167392,
+    "model_update_mean_gas": 285767.4,
+    "model_update_min_gas": 285129,
+    "model_update_max_gas": 302409,
+    "actual_decision_mean_gas": 379202.9,
+    "synthetic_decision_mean_gas": 391869.3
+  },
+  "latency_ms": {
+    "model_update_actual_audit": {
+      "count": 30,
+      "mean_ms": 24.821,
+      "median_ms": 23.095,
+      "min_ms": 18.457,
+      "max_ms": 39.365,
+      "p95_ms": 35.606
+    },
+    "decision_actual_xai": {
+      "count": 50,
+      "mean_ms": 20.669,
+      "median_ms": 19.771,
+      "min_ms": 17.995,
+      "max_ms": 29.389,
+      "p95_ms": 26.972
+    },
+    "decision_synthetic_benchmark": {
+      "count": 370,
+      "mean_ms": 75.191,
+      "median_ms": 64.799,
+      "min_ms": 19.86,
+      "max_ms": 231.58,
+      "p95_ms": 150.659
+    }
+  },
+  "throughput_summary": [
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "sequential",
+      "batch_size": 10,
+      "confirmed_txs": 10,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 0.2708,
+      "tps": 36.93,
+      "avg_gas_used": 390776.8,
+      "latency_mean_ms": 26.697,
+      "latency_median_ms": 23.017,
+      "latency_min_ms": 20.735,
+      "latency_max_ms": 41.39,
+      "latency_p95_ms": 36.736
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "sequential",
+      "batch_size": 25,
+      "confirmed_txs": 25,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 0.6323,
+      "tps": 39.54,
+      "avg_gas_used": 391582.2,
+      "latency_mean_ms": 24.904,
+      "latency_median_ms": 24.181,
+      "latency_min_ms": 20.866,
+      "latency_max_ms": 30.261,
+      "latency_p95_ms": 29.663
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "sequential",
+      "batch_size": 50,
+      "confirmed_txs": 50,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 1.7328,
+      "tps": 28.85,
+      "avg_gas_used": 391979.9,
+      "latency_mean_ms": 34.147,
+      "latency_median_ms": 32.838,
+      "latency_min_ms": 21.199,
+      "latency_max_ms": 72.433,
+      "latency_p95_ms": 56.271
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "sequential",
+      "batch_size": 100,
+      "confirmed_txs": 100,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 2.3814,
+      "tps": 41.99,
+      "avg_gas_used": 391994.2,
+      "latency_mean_ms": 23.421,
+      "latency_median_ms": 22.098,
+      "latency_min_ms": 19.86,
+      "latency_max_ms": 44.763,
+      "latency_p95_ms": 29.879
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "concurrent",
+      "batch_size": 10,
+      "confirmed_txs": 10,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 0.2762,
+      "tps": 36.2,
+      "avg_gas_used": 390779.2,
+      "latency_mean_ms": 115.733,
+      "latency_median_ms": 111.918,
+      "latency_min_ms": 87.148,
+      "latency_max_ms": 151.633,
+      "latency_p95_ms": 143.3
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "concurrent",
+      "batch_size": 25,
+      "confirmed_txs": 25,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 0.8376,
+      "tps": 29.85,
+      "avg_gas_used": 391579.3,
+      "latency_mean_ms": 141.503,
+      "latency_median_ms": 138.411,
+      "latency_min_ms": 60.257,
+      "latency_max_ms": 231.58,
+      "latency_p95_ms": 218.93
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "concurrent",
+      "batch_size": 50,
+      "confirmed_txs": 50,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 1.492,
+      "tps": 33.51,
+      "avg_gas_used": 391982.3,
+      "latency_mean_ms": 127.795,
+      "latency_median_ms": 124.23,
+      "latency_min_ms": 78.573,
+      "latency_max_ms": 195.755,
+      "latency_p95_ms": 173.092
+    },
+    {
+      "data_source": "synthetic_benchmark_payload",
+      "mode": "concurrent",
+      "batch_size": 100,
+      "confirmed_txs": 100,
+      "failed_txs": 0,
+      "success_rate_pct": 100.0,
+      "total_elapsed_sec": 2.6305,
+      "tps": 38.02,
+      "avg_gas_used": 391995.0,
+      "latency_mean_ms": 117.969,
+      "latency_median_ms": 117.282,
+      "latency_min_ms": 60.489,
+      "latency_max_ms": 161.663,
+      "latency_p95_ms": 141.685
+    }
+  ],
+  "security_and_validation_checks": {
+    "unauthorized_model_update_rejected": true,
+    "unauthorized_decision_rejected": true,
+    "duplicate_model_update_rejected": true,
+    "duplicate_decision_rejected": true,
+    "invalid_eti_rejected": true,
+    "invalid_confidence_rejected": true
+  },
+  "integrity_verification_checks": [
+    {
+      "case": "original_model_checkpoint",
+      "artifact_type": "model_checkpoint",
+      "identifier": "mlp:retrospective_audit_v1:r15",
+      "offchain_uri": "local://saved_models/mlp/global_model_round_15.pt",
+      "onchain_sha256": "a64f4a3f3ba62ac338ac196a17f46d065b3d60ea27e110233baacba7ff36b856",
+      "recomputed_sha256": "a64f4a3f3ba62ac338ac196a17f46d065b3d60ea27e110233baacba7ff36b856",
+      "verified": "True",
+      "status": "PASS",
+      "onchain_timestamp": "1798664974"
+    },
+    {
+      "case": "tampered_model_checkpoint_copy",
+      "artifact_type": "model_checkpoint",
+      "identifier": "mlp:retrospective_audit_v1:r15",
+      "offchain_uri": "local://saved_models/mlp/global_model_round_15.pt",
+      "onchain_sha256": "a64f4a3f3ba62ac338ac196a17f46d065b3d60ea27e110233baacba7ff36b856",
+      "recomputed_sha256": "d561dd817e7cf6037b088d7231e848b56dca391a28050717dfe2d093e625d29d",
+      "verified": "False",
+      "status": "TAMPER_DETECTED",
+      "onchain_timestamp": "1798664974"
+    },
+    {
+      "case": "original_explanation_artifact",
+      "artifact_type": "explanation_artifact",
+      "identifier": "0x361c970a18240d5341fbe9e8172d277cd784fc2e7396612f5353f8e052593658",
+      "offchain_uri": "local://blockchain/offchain_storage/explanations/mlp_r15_sample_1930.json",
+      "onchain_sha256": "fad3a30a511fda656c23de1ca51d981949efeaba46b5973ac43e969f8fd877e8",
+      "recomputed_sha256": "fad3a30a511fda656c23de1ca51d981949efeaba46b5973ac43e969f8fd877e8",
+      "verified": "True",
+      "status": "PASS",
+      "onchain_timestamp": "1798665469"
+    },
+    {
+      "case": "tampered_explanation_artifact_copy",
+      "artifact_type": "explanation_artifact",
+      "identifier": "0x361c970a18240d5341fbe9e8172d277cd784fc2e7396612f5353f8e052593658",
+      "offchain_uri": "local://blockchain/offchain_storage/explanations/mlp_r15_sample_1930.json",
+      "onchain_sha256": "fad3a30a511fda656c23de1ca51d981949efeaba46b5973ac43e969f8fd877e8",
+      "recomputed_sha256": "db63416f94ab5688bcfe91a77d596ebf9a60328b4fcd9109986580ec66c6c98c",
+      "verified": "False",
+      "status": "TAMPER_DETECTED",
+      "onchain_timestamp": "1798665469"
+    }
+  ],
+  "end_to_end_xai_timing_breakdown": {
+    "num_evaluated_samples": 50,
+    "model_inference_total_ms": 70.349,
+    "shap_total_ms": 12926.952,
+    "lime_total_ms": 1854.269,
+    "eti_total_ms": 27.766,
+    "shap_per_sample_ms": 258.539,
+    "lime_per_sample_ms": 37.085,
+    "eti_per_sample_ms": 0.555
+  },
+  "notes": [
+    "Model checkpoint audits are retrospective; blockchain timestamps record audit submission time, not original FL training time.",
+    "Throughput benchmarks use clearly labeled synthetic_benchmark_payload records to avoid mixing load tests with actual AI predictions.",
+    "Local Hardhat instant-mining latencies do not represent multi-node PoA/WAN consensus latency."
+  ]
+}
