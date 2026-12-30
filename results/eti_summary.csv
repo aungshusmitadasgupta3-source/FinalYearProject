@@ -1,0 +1,2 @@
+model,num_evaluated_samples,top_k_features,fidelity_score,stability_score,cross_method_consistency,shap_lime_topk_overlap,shap_lime_rank_alignment,explainability_trust_index_ETI
+"MLP (Round 15, Class-Weighted)",50,15,0.5518,0.8853,0.429,0.4573,0.4007,0.622

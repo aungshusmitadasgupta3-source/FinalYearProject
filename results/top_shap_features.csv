@@ -1,0 +1,16 @@
+Feature,Mean_Abs_SHAP
+logged_in,1.193471
+dst_host_same_srv_rate,0.886767
+dst_host_srv_count,0.69494
+dst_host_diff_srv_rate,0.688858
+dst_host_same_src_port_rate,0.628911
+dst_host_serror_rate,0.589342
+dst_host_count,0.56598
+service_http,0.56027
+dst_host_rerror_rate,0.552404
+flag_S0,0.497133
+count,0.434507
+dst_host_srv_serror_rate,0.378557
+rerror_rate,0.369663
+diff_srv_rate,0.332865
+srv_rerror_rate,0.314496

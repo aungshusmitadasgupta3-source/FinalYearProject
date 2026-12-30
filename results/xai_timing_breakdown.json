@@ -1,0 +1,10 @@
+{
+    "num_evaluated_samples": 50,
+    "model_inference_total_ms": 70.349,
+    "shap_total_ms": 12926.952,
+    "lime_total_ms": 1854.269,
+    "eti_total_ms": 27.766,
+    "shap_per_sample_ms": 258.539,
+    "lime_per_sample_ms": 37.085,
+    "eti_per_sample_ms": 0.555
+}
