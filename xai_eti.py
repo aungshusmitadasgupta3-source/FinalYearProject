@@ -1,6 +1,8 @@
+import hashlib
 import json
 import os
 import sys
+import time
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -12,7 +14,7 @@ from scipy.stats import spearmanr
 import shap
 from lime.lime_tabular import LimeTabularExplainer
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR))
 
 from models.mlp_model import NIDS_MLP
@@ -203,15 +205,22 @@ def run_xai_and_eti(
     num_eval_samples: int = 50,
     top_k: int = 15,
     seed: int = 42,
+    eti_threshold: float = 0.75,
+    export_per_sample: bool = True,
+    checkpoint_rel_path: str = "saved_models/mlp/global_model_round_15.pt",
+    save_plots: bool = True,
 ):
     rng = np.random.default_rng(seed)
     results_dir = BASE_DIR / "results"
     os.makedirs(results_dir, exist_ok=True)
 
-    model, device, X_train, X_test, y_test, feature_cols = load_data_and_model()
+    model, device, X_train, X_test, y_test, feature_cols = load_data_and_model(checkpoint_rel_path)
     proba_fn = predict_proba_fn(model, device)
+    ckpt_path = BASE_DIR / checkpoint_rel_path
+    model_sha256 = hashlib.sha256(ckpt_path.read_bytes()).hexdigest()
 
     # Stratified sample across predicted classes
+    t_inf_start = time.perf_counter()
     all_preds = np.argmax(proba_fn(X_test), axis=1)
     eval_indices = []
     per_class_quota = max(1, num_eval_samples // len(CLASS_NAMES))
@@ -230,8 +239,10 @@ def run_xai_and_eti(
     X_eval = X_test[eval_indices]
     eval_probs = proba_fn(X_eval)
     eval_preds = np.argmax(eval_probs, axis=1)
+    inference_time_ms = (time.perf_counter() - t_inf_start) * 1000.0
 
     # 1. Gradient SHAP Explanations
+    t_shap_start = time.perf_counter()
     bg_indices = rng.choice(len(X_train), size=num_background, replace=False)
     bg_tensor = torch.tensor(X_train[bg_indices], dtype=torch.float32, device=device)
     eval_tensor = torch.tensor(X_eval, dtype=torch.float32, device=device)
@@ -247,8 +258,10 @@ def run_xai_and_eti(
     shap_noisy_raw = explainer_shap.shap_values(noisy_tensor, nsamples=200)
     shap_noisy_arr = np.stack(shap_noisy_raw, axis=-1) if isinstance(shap_noisy_raw, list) else np.array(shap_noisy_raw)
     shap_noisy_attr = np.array([shap_noisy_arr[i, :, eval_preds[i]] for i in range(len(X_eval))])
+    shap_time_ms = (time.perf_counter() - t_shap_start) * 1000.0
 
     # 2. Continuous-Space LIME Explanations (Default dimensionality-scaled kernel_width)
+    t_lime_start = time.perf_counter()
     explainer_lime = LimeTabularExplainer(
         training_data=X_train,
         feature_names=feature_cols,
@@ -260,6 +273,7 @@ def run_xai_and_eti(
 
     lime_pred_attr = np.zeros_like(shap_pred_attr)
     lime_fidelities = []
+    lime_top_dicts = []
     attack_sample_exp = None
     attack_sample_meta = None
     fallback_attack_exp = None
@@ -278,6 +292,10 @@ def run_xai_and_eti(
         )
         for feat_idx, weight in exp.as_map()[pred_cls]:
             lime_pred_attr[i, feat_idx] = weight
+        lime_top_dicts.append({
+            label: round(float(weight), 6)
+            for label, weight in exp.as_list(label=pred_cls)[:top_k]
+        })
 
         true_p = pred_conf
         local_p = float(exp.local_pred[0]) if hasattr(exp, "local_pred") else true_p
@@ -309,21 +327,82 @@ def run_xai_and_eti(
             )
             attack_sample_meta = (CLASS_NAMES[pred_cls], float(eval_probs[0, pred_cls]), int(eval_indices[0]))
 
+    lime_time_ms = (time.perf_counter() - t_lime_start) * 1000.0
+
     # 3. Compute Explainability Trust Index (ETI) Metrics
+    t_eti_start = time.perf_counter()
     stability_scores = []
     consistency_overlap_scores = []
     consistency_spearman_scores = []
+    per_sample_records = []
 
     for i in range(len(X_eval)):
-        stability_scores.append(compute_overlap_topk(shap_pred_attr[i], shap_noisy_attr[i], k=top_k))
-        consistency_overlap_scores.append(compute_overlap_topk(shap_pred_attr[i], lime_pred_attr[i], k=top_k))
+        stab_i = compute_overlap_topk(shap_pred_attr[i], shap_noisy_attr[i], k=top_k)
+        ov_i = compute_overlap_topk(shap_pred_attr[i], lime_pred_attr[i], k=top_k)
+        stability_scores.append(stab_i)
+        consistency_overlap_scores.append(ov_i)
 
         active_union = list(
             set(np.argsort(np.abs(shap_pred_attr[i]))[-top_k:])
             | set(np.argsort(np.abs(lime_pred_attr[i]))[-top_k:])
         )
         rho, _ = spearmanr(np.abs(shap_pred_attr[i, active_union]), np.abs(lime_pred_attr[i, active_union]))
-        consistency_spearman_scores.append(float(np.clip((rho + 1.0) / 2.0 if not np.isnan(rho) else 0.5, 0.0, 1.0)))
+        sp_i = float(np.clip((rho + 1.0) / 2.0 if not np.isnan(rho) else 0.5, 0.0, 1.0))
+        consistency_spearman_scores.append(sp_i)
+
+        fid_i = float(lime_fidelities[i])
+        cons_i = float(0.5 * (ov_i + sp_i))
+        eti_i = float((fid_i + stab_i + cons_i) / 3.0)
+        pred_cls = int(eval_preds[i])
+        actual_cls = int(y_test[eval_indices[i]])
+        top_shap_idx = np.argsort(np.abs(shap_pred_attr[i]))[-top_k:][::-1]
+        shap_top_dict = {
+            feature_cols[j]: round(float(shap_pred_attr[i, j]), 6)
+            for j in top_shap_idx
+        }
+
+        per_sample_records.append({
+            "data_source": "actual_xai_inference",
+            "sample_id": int(eval_indices[i]),
+            "model_architecture": "mlp",
+            "model_round": 15,
+            "model_checkpoint_hash": model_sha256,
+            "predicted_class": CLASS_NAMES[pred_cls],
+            "prediction_confidence": round(float(eval_probs[i, pred_cls]), 6),
+            "actual_class": CLASS_NAMES[actual_cls],
+            "shap_explanation": shap_top_dict,
+            "lime_explanation": lime_top_dicts[i],
+            "eti_components": {
+                "fidelity": round(fid_i, 6),
+                "stability": round(float(stab_i), 6),
+                "consistency": round(cons_i, 6),
+                "shap_lime_topk_overlap": round(float(ov_i), 6),
+                "shap_lime_rank_alignment": round(sp_i, 6),
+            },
+            "eti_score": round(eti_i, 6),
+            "eti_threshold": eti_threshold,
+            "decision_status": "auto_processed" if eti_i >= eti_threshold else "human_review_required",
+        })
+
+    eti_time_ms = (time.perf_counter() - t_eti_start) * 1000.0
+
+    if export_per_sample:
+        jsonl_path = results_dir / "xai_per_sample_records.jsonl"
+        with jsonl_path.open("w", encoding="utf-8") as f:
+            for rec in per_sample_records:
+                f.write(json.dumps(rec) + "\n")
+        timing_path = results_dir / "xai_timing_breakdown.json"
+        timing_info = {
+            "num_evaluated_samples": int(len(X_eval)),
+            "model_inference_total_ms": round(inference_time_ms, 3),
+            "shap_total_ms": round(shap_time_ms, 3),
+            "lime_total_ms": round(lime_time_ms, 3),
+            "eti_total_ms": round(eti_time_ms, 3),
+            "shap_per_sample_ms": round(shap_time_ms / max(len(X_eval), 1), 3),
+            "lime_per_sample_ms": round(lime_time_ms / max(len(X_eval), 1), 3),
+            "eti_per_sample_ms": round(eti_time_ms / max(len(X_eval), 1), 3),
+        }
+        timing_path.write_text(json.dumps(timing_info, indent=4), encoding="utf-8")
 
     mean_fidelity = float(np.mean(lime_fidelities))
     mean_stability = float(np.mean(stability_scores))
@@ -346,18 +425,19 @@ def run_xai_and_eti(
         json.dump(eti_summary, f, indent=4)
     pd.DataFrame([eti_summary]).to_csv(results_dir / "eti_summary.csv", index=False)
 
-    # 4. Save All 3 High-Resolution 300-DPI Publication Figures
+    # 4. Save All 3 High-Resolution 300-DPI Publication Figures (optional to avoid overwriting existing plots)
     mean_abs_shap = np.mean(np.abs(shap_pred_attr), axis=0)
-    save_shap_plot(feature_cols, mean_abs_shap, results_dir / "shap_top15_features.png", top_n=15)
-    save_lime_plot(
-        attack_sample_exp,
-        pred_class_name=attack_sample_meta[0],
-        confidence=attack_sample_meta[1],
-        sample_id=attack_sample_meta[2],
-        save_path=results_dir / "lime_sample_explanation.png",
-        top_n=12,
-    )
-    save_eti_plot(eti_summary, results_dir / "eti_assessment.png")
+    if save_plots:
+        save_shap_plot(feature_cols, mean_abs_shap, results_dir / "shap_top15_features.png", top_n=15)
+        save_lime_plot(
+            attack_sample_exp,
+            pred_class_name=attack_sample_meta[0],
+            confidence=attack_sample_meta[1],
+            sample_id=attack_sample_meta[2],
+            save_path=results_dir / "lime_sample_explanation.png",
+            top_n=12,
+        )
+        save_eti_plot(eti_summary, results_dir / "eti_assessment.png")
 
     top_15_idx = np.argsort(mean_abs_shap)[-15:]
     top_features_df = pd.DataFrame({

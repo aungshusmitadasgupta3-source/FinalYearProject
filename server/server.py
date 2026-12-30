@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 import numpy as np
@@ -33,7 +34,17 @@ def load_test_data() -> Tuple[torch.Tensor, torch.Tensor, int]:
 class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
     """Custom FedAvg strategy that checkpoints global models, logs SHA-256 hashes, and evaluates on KDDTest+."""
 
-    def __init__(self, model_name: str = "mlp", input_dim: int = 122, num_rounds: int = 5, **kwargs):
+    def __init__(
+        self,
+        model_name: str = "mlp",
+        input_dim: int = 122,
+        num_rounds: int = 5,
+        enable_blockchain: Optional[bool] = None,
+        blockchain_run_id: Optional[str] = None,
+        blockchain_rpc_url: Optional[str] = None,
+        storage_mode: str = "local",
+        **kwargs,
+    ):
         super().__init__(**kwargs)
         self.model_name = model_name.lower()
         self.input_dim = input_dim
@@ -48,6 +59,20 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
 
         self.metrics_history: List[Dict] = []
         self.model_hashes: List[Dict] = []
+
+        # Optional Step 4 blockchain audit logging (disabled by default for backward compatibility)
+        if enable_blockchain is None:
+            env_flag = os.environ.get("ENABLE_BLOCKCHAIN_AUDIT", "").strip().lower()
+            self.enable_blockchain = env_flag in ("1", "true", "yes")
+        else:
+            self.enable_blockchain = bool(enable_blockchain)
+        self.blockchain_run_id = blockchain_run_id or os.environ.get(
+            "BLOCKCHAIN_RUN_ID",
+            f"fl_run_{self.model_name}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
+        )
+        self.blockchain_rpc_url = blockchain_rpc_url or os.environ.get("BLOCKCHAIN_RPC_URL")
+        self.storage_mode = storage_mode or os.environ.get("BLOCKCHAIN_STORAGE_MODE", "local")
+        self.blockchain_audit_log: List[Dict] = []
 
     def aggregate_fit(
         self,
@@ -78,6 +103,9 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
             with open(self.saved_models_dir / "model_hashes.json", "w") as f:
                 json.dump(self.model_hashes, f, indent=4)
 
+            if self.enable_blockchain:
+                self._log_round_to_blockchain(server_round, ckpt_path, sha256_digest)
+
             eval_metrics = self._evaluate_global_model(global_model, server_round, sha256_digest)
             self.metrics_history.append(eval_metrics)
 
@@ -85,6 +113,53 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
             metrics_df.to_csv(self.results_dir / f"metrics_{self.model_name}.csv", index=False)
 
         return aggregated_parameters, aggregated_metrics
+
+    def _log_round_to_blockchain(self, server_round: int, ckpt_path: Path, sha256_digest: str) -> None:
+        """Optional hook to record a newly saved global checkpoint on AuditLogger.sol."""
+        try:
+            from blockchain.blockchain_logger import BlockchainAuditLogger, save_pending_audit
+            from blockchain.storage import LocalOffChainStorage, get_storage_backend
+        except Exception as import_exc:
+            print(f"[WARNING] Blockchain audit enabled but module import failed: {import_exc}")
+            return
+
+        try:
+            bc_logger = BlockchainAuditLogger(rpc_url=self.blockchain_rpc_url)
+            storage = get_storage_backend(self.storage_mode)
+            if isinstance(storage, LocalOffChainStorage):
+                offchain_uri, _ = storage.store_model_reference(ckpt_path)
+            else:
+                offchain_uri = storage.add_file(ckpt_path, pin=True)["uri"]
+
+            receipt_info = bc_logger.log_model_update(
+                model_name=self.model_name,
+                run_id=self.blockchain_run_id,
+                round_num=server_round,
+                model_path=ckpt_path,
+                expected_sha256=sha256_digest,
+                offchain_uri=offchain_uri,
+                skip_if_exists=True,
+            )
+            self.blockchain_audit_log.append(receipt_info)
+            print(
+                f"  [Blockchain] Status: {receipt_info['status']} | "
+                f"Tx: {receipt_info.get('tx_hash')} | Gas: {receipt_info.get('gas_used')}"
+            )
+        except Exception as exc:
+            pending_path = save_pending_audit({
+                "kind": "model_update",
+                "model_name": self.model_name,
+                "run_id": self.blockchain_run_id,
+                "round": int(server_round),
+                "model_path": str(ckpt_path),
+                "sha256": sha256_digest,
+                "storage_mode": self.storage_mode,
+                "error": str(exc),
+            })
+            print(
+                f"[WARNING] Blockchain audit logging FAILED for {self.model_name} round {server_round}: {exc}\n"
+                f"          Pending record preserved for retry at: {pending_path}"
+            )
 
     def _evaluate_global_model(self, model: nn.Module, server_round: int, sha256_digest: str) -> Dict:
         model.eval()
@@ -129,7 +204,15 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
         }
 
 
-def build_strategy(model_name: str = "mlp", input_dim: int = 122, num_rounds: int = 5) -> SaveAndEvaluateFedAvg:
+def build_strategy(
+    model_name: str = "mlp",
+    input_dim: int = 122,
+    num_rounds: int = 5,
+    enable_blockchain: Optional[bool] = None,
+    blockchain_run_id: Optional[str] = None,
+    blockchain_rpc_url: Optional[str] = None,
+    storage_mode: str = "local",
+) -> SaveAndEvaluateFedAvg:
     initial_model = create_model(model_name=model_name, input_dim=input_dim, num_classes=5)
     initial_parameters = ndarrays_to_parameters(get_model_parameters(initial_model))
 
@@ -142,6 +225,10 @@ def build_strategy(model_name: str = "mlp", input_dim: int = 122, num_rounds: in
         model_name=model_name,
         input_dim=input_dim,
         num_rounds=num_rounds,
+        enable_blockchain=enable_blockchain,
+        blockchain_run_id=blockchain_run_id,
+        blockchain_rpc_url=blockchain_rpc_url,
+        storage_mode=storage_mode,
         fraction_fit=1.0,
         fraction_evaluate=1.0,
         min_fit_clients=5,

@@ -39,7 +39,14 @@ def plot_training_metrics(metrics_csv_path: Path, save_path: Path, model_name: s
     plt.close()
 
 
-def run_federated_experiment(model_name: str = DEFAULT_MODEL, num_rounds: int = 5) -> dict:
+def run_federated_experiment(
+    model_name: str = DEFAULT_MODEL,
+    num_rounds: int = 5,
+    enable_blockchain: bool = False,
+    blockchain_run_id: str | None = None,
+    blockchain_rpc_url: str | None = None,
+    storage_mode: str = "local",
+) -> dict:
     torch.manual_seed(42)
     num_clients = 5
     server_address = "127.0.0.1:8080"
@@ -48,7 +55,15 @@ def run_federated_experiment(model_name: str = DEFAULT_MODEL, num_rounds: int = 
     sample_model = create_model(model_name=model_name, input_dim=input_dim, num_classes=5)
     total_params = sum(p.numel() for p in sample_model.parameters() if p.requires_grad)
 
-    strategy = build_strategy(model_name=model_name, input_dim=input_dim, num_rounds=num_rounds)
+    strategy = build_strategy(
+        model_name=model_name,
+        input_dim=input_dim,
+        num_rounds=num_rounds,
+        enable_blockchain=enable_blockchain,
+        blockchain_run_id=blockchain_run_id,
+        blockchain_rpc_url=blockchain_rpc_url,
+        storage_mode=storage_mode,
+    )
 
     print("\n=====================================================================")
     print(f" Federated NIDS | Model: {model_name.upper()} | Trainable Params: {total_params:,}")
@@ -99,6 +114,21 @@ if __name__ == "__main__":
         choices=["mlp", "cnn_gru", "cnn_bilstm", "tabnet"],
     )
     parser.add_argument("--rounds", type=int, default=5)
+    parser.add_argument(
+        "--enable-blockchain",
+        action="store_true",
+        help="Optionally log newly saved global checkpoints to AuditLogger.sol",
+    )
+    parser.add_argument("--blockchain-run-id", type=str, default=None)
+    parser.add_argument("--blockchain-rpc-url", type=str, default=None)
+    parser.add_argument("--storage-mode", type=str, default="local", choices=["local", "ipfs"])
     args = parser.parse_args()
 
-    run_federated_experiment(model_name=args.model, num_rounds=args.rounds)
+    run_federated_experiment(
+        model_name=args.model,
+        num_rounds=args.rounds,
+        enable_blockchain=args.enable_blockchain,
+        blockchain_run_id=args.blockchain_run_id,
+        blockchain_rpc_url=args.blockchain_rpc_url,
+        storage_mode=args.storage_mode,
+    )
