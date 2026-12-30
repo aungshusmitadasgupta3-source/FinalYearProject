@@ -1,6 +1,7 @@
 __pycache__/
 *.py[cod]
 .vscode/
+pyrefly.toml
 .env
 .env.*
 *.key
