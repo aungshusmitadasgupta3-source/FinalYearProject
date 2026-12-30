@@ -1,0 +1,332 @@
+{
+  "num_samples": 50,
+  "threshold_sensitivity": [
+    {
+      "threshold": 0.5,
+      "total_samples": 50,
+      "auto_accepted": 48,
+      "human_review_required": 2,
+      "auto_acceptance_pct": 96.0,
+      "auto_accepted_correct": 31,
+      "auto_accepted_incorrect": 17,
+      "auto_accepted_accuracy_pct": 64.58,
+      "incorrect_routed_to_review": 0,
+      "correct_routed_to_review": 2,
+      "incorrect_capture_rate_pct": 0.0,
+      "correct_over_routed_pct": 6.06,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.55,
+      "total_samples": 50,
+      "auto_accepted": 45,
+      "human_review_required": 5,
+      "auto_acceptance_pct": 90.0,
+      "auto_accepted_correct": 29,
+      "auto_accepted_incorrect": 16,
+      "auto_accepted_accuracy_pct": 64.44,
+      "incorrect_routed_to_review": 1,
+      "correct_routed_to_review": 4,
+      "incorrect_capture_rate_pct": 5.88,
+      "correct_over_routed_pct": 12.12,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.6,
+      "total_samples": 50,
+      "auto_accepted": 30,
+      "human_review_required": 20,
+      "auto_acceptance_pct": 60.0,
+      "auto_accepted_correct": 18,
+      "auto_accepted_incorrect": 12,
+      "auto_accepted_accuracy_pct": 60.0,
+      "incorrect_routed_to_review": 5,
+      "correct_routed_to_review": 15,
+      "incorrect_capture_rate_pct": 29.41,
+      "correct_over_routed_pct": 45.45,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.65,
+      "total_samples": 50,
+      "auto_accepted": 14,
+      "human_review_required": 36,
+      "auto_acceptance_pct": 28.0,
+      "auto_accepted_correct": 9,
+      "auto_accepted_incorrect": 5,
+      "auto_accepted_accuracy_pct": 64.29,
+      "incorrect_routed_to_review": 12,
+      "correct_routed_to_review": 24,
+      "incorrect_capture_rate_pct": 70.59,
+      "correct_over_routed_pct": 72.73,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.7,
+      "total_samples": 50,
+      "auto_accepted": 4,
+      "human_review_required": 46,
+      "auto_acceptance_pct": 8.0,
+      "auto_accepted_correct": 3,
+      "auto_accepted_incorrect": 1,
+      "auto_accepted_accuracy_pct": 75.0,
+      "incorrect_routed_to_review": 16,
+      "correct_routed_to_review": 30,
+      "incorrect_capture_rate_pct": 94.12,
+      "correct_over_routed_pct": 90.91,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.75,
+      "total_samples": 50,
+      "auto_accepted": 1,
+      "human_review_required": 49,
+      "auto_acceptance_pct": 2.0,
+      "auto_accepted_correct": 0,
+      "auto_accepted_incorrect": 1,
+      "auto_accepted_accuracy_pct": 0.0,
+      "incorrect_routed_to_review": 16,
+      "correct_routed_to_review": 33,
+      "incorrect_capture_rate_pct": 94.12,
+      "correct_over_routed_pct": 100.0,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.8,
+      "total_samples": 50,
+      "auto_accepted": 1,
+      "human_review_required": 49,
+      "auto_acceptance_pct": 2.0,
+      "auto_accepted_correct": 0,
+      "auto_accepted_incorrect": 1,
+      "auto_accepted_accuracy_pct": 0.0,
+      "incorrect_routed_to_review": 16,
+      "correct_routed_to_review": 33,
+      "incorrect_capture_rate_pct": 94.12,
+      "correct_over_routed_pct": 100.0,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.85,
+      "total_samples": 50,
+      "auto_accepted": 1,
+      "human_review_required": 49,
+      "auto_acceptance_pct": 2.0,
+      "auto_accepted_correct": 0,
+      "auto_accepted_incorrect": 1,
+      "auto_accepted_accuracy_pct": 0.0,
+      "incorrect_routed_to_review": 16,
+      "correct_routed_to_review": 33,
+      "incorrect_capture_rate_pct": 94.12,
+      "correct_over_routed_pct": 100.0,
+      "baseline_overall_accuracy_pct": 66.0
+    },
+    {
+      "threshold": 0.9,
+      "total_samples": 50,
+      "auto_accepted": 0,
+      "human_review_required": 50,
+      "auto_acceptance_pct": 0.0,
+      "auto_accepted_correct": 0,
+      "auto_accepted_incorrect": 0,
+      "auto_accepted_accuracy_pct": null,
+      "incorrect_routed_to_review": 17,
+      "correct_routed_to_review": 33,
+      "incorrect_capture_rate_pct": 100.0,
+      "correct_over_routed_pct": 100.0,
+      "baseline_overall_accuracy_pct": 66.0
+    }
+  ],
+  "effectiveness_groups": [
+    {
+      "group": "All Evaluated Samples",
+      "count": 50,
+      "mean": 0.622,
+      "median": 0.6218,
+      "std": 0.0678,
+      "min": 0.4829,
+      "max": 0.887,
+      "q25": 0.5828,
+      "q75": 0.6514
+    },
+    {
+      "group": "Correct (Exact Multi-Class)",
+      "count": 33,
+      "mean": 0.613,
+      "median": 0.6082,
+      "std": 0.063,
+      "min": 0.4829,
+      "max": 0.7389,
+      "q25": 0.58,
+      "q75": 0.6511
+    },
+    {
+      "group": "Incorrect (Exact Multi-Class)",
+      "count": 17,
+      "mean": 0.6397,
+      "median": 0.6344,
+      "std": 0.0751,
+      "min": 0.5358,
+      "max": 0.887,
+      "q25": 0.599,
+      "q75": 0.6515
+    },
+    {
+      "group": "Attack TP (Binary: Attack->Attack)",
+      "count": 32,
+      "mean": 0.6096,
+      "median": 0.6002,
+      "std": 0.0659,
+      "min": 0.4829,
+      "max": 0.7389,
+      "q25": 0.5709,
+      "q75": 0.6482
+    },
+    {
+      "group": "Attack TP (Exact: Attack->Same Attack)",
+      "count": 26,
+      "mean": 0.6078,
+      "median": 0.5998,
+      "std": 0.0679,
+      "min": 0.4829,
+      "max": 0.7389,
+      "q25": 0.5733,
+      "q75": 0.6415
+    },
+    {
+      "group": "Attack Misclassified (Attack A->Attack B)",
+      "count": 6,
+      "mean": 0.6174,
+      "median": 0.6211,
+      "std": 0.0616,
+      "min": 0.5358,
+      "max": 0.6982,
+      "q25": 0.5737,
+      "q75": 0.658
+    },
+    {
+      "group": "False Positive (Normal->Attack)",
+      "count": 3,
+      "mean": 0.6999,
+      "median": 0.6339,
+      "std": 0.1644,
+      "min": 0.5788,
+      "max": 0.887,
+      "q25": 0.6063,
+      "q75": 0.7604
+    },
+    {
+      "group": "True Negative (Normal->Normal)",
+      "count": 7,
+      "mean": 0.632,
+      "median": 0.6372,
+      "std": 0.0378,
+      "min": 0.5714,
+      "max": 0.6782,
+      "q25": 0.6123,
+      "q75": 0.6564
+    },
+    {
+      "group": "False Negative (Attack->Normal)",
+      "count": 8,
+      "mean": 0.6338,
+      "median": 0.64,
+      "std": 0.0213,
+      "min": 0.5928,
+      "max": 0.6575,
+      "q25": 0.6221,
+      "q75": 0.6476
+    },
+    {
+      "group": "Predicted Class: Normal",
+      "count": 15,
+      "mean": 0.633,
+      "median": 0.6372,
+      "std": 0.029,
+      "min": 0.5714,
+      "max": 0.6782,
+      "q25": 0.6213,
+      "q75": 0.6513
+    },
+    {
+      "group": "Predicted Class: DoS",
+      "count": 13,
+      "mean": 0.6047,
+      "median": 0.5983,
+      "std": 0.0254,
+      "min": 0.5704,
+      "max": 0.6432,
+      "q25": 0.5876,
+      "q75": 0.6275
+    },
+    {
+      "group": "Predicted Class: Probe",
+      "count": 10,
+      "mean": 0.6602,
+      "median": 0.6834,
+      "std": 0.0517,
+      "min": 0.5788,
+      "max": 0.7223,
+      "q25": 0.6244,
+      "q75": 0.6962
+    },
+    {
+      "group": "Predicted Class: R2L",
+      "count": 11,
+      "mean": 0.5688,
+      "median": 0.5507,
+      "std": 0.0776,
+      "min": 0.4829,
+      "max": 0.7389,
+      "q25": 0.5108,
+      "q75": 0.6002
+    },
+    {
+      "group": "Predicted Class: U2R",
+      "count": 1,
+      "mean": 0.887,
+      "median": 0.887,
+      "std": 0.0,
+      "min": 0.887,
+      "max": 0.887,
+      "q25": 0.887,
+      "q75": 0.887
+    }
+  ],
+  "component_correct_vs_incorrect": {
+    "fidelity": {
+      "correct_mean": 0.5287,
+      "incorrect_mean": 0.5967
+    },
+    "stability": {
+      "correct_mean": 0.8869,
+      "incorrect_mean": 0.8824
+    },
+    "consistency": {
+      "correct_mean": 0.4233,
+      "incorrect_mean": 0.4401
+    },
+    "shap_lime_topk_overlap": {
+      "correct_mean": 0.4586,
+      "incorrect_mean": 0.4549
+    },
+    "shap_lime_rank_alignment": {
+      "correct_mean": 0.3881,
+      "incorrect_mean": 0.4252
+    }
+  },
+  "statistical_tests": {
+    "correct_vs_incorrect_mann_whitney": {
+      "u_statistic": 227.0,
+      "p_value": 0.2777
+    },
+    "correct_vs_incorrect_point_biserial": {
+      "r": -0.1887,
+      "p_value": 0.1894
+    },
+    "binary_attack_tp_vs_fp_mann_whitney": {
+      "mann_whitney_u": 34.0,
+      "p_value": 0.4455
+    }
+  }
+}

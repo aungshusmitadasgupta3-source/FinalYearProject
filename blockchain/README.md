@@ -205,6 +205,29 @@ Outputs are written to `results/blockchain/`:
 - `blockchain_latency.png`
 - `blockchain_gas_usage.png`
 - `blockchain_throughput.png`
+- `eti_threshold_sensitivity.csv` & `eti_threshold_sensitivity.png`
+- `eti_effectiveness_stats.csv` & `eti_distributions.png`
+- `eti_evaluation_summary.json`
+- `e2e_latency_samples.csv`, `e2e_latency_summary.json` & `e2e_latency_breakdown.png`
+
+---
+
+## Additional Research Evaluation Findings (MLP Round 15, n = 50 Actual Samples)
+
+Run the standalone evaluation scripts with:
+
+```powershell
+# ETI threshold sensitivity & effectiveness (offline, reads existing JSONL)
+blockchain\.venv\Scripts\python.exe blockchain\evaluate_eti.py
+
+# Direct per-sample end-to-end latency probe (requires running Hardhat node)
+blockchain\.venv\Scripts\python.exe blockchain\measure_e2e_latency.py --num-samples 10
+```
+
+### Key Findings & Methodological Limitations
+- **Threshold Sensitivity (`0.50`–`0.90`):** Baseline overall accuracy on the 50 stratified samples is `66.0%` (33 correct, 17 incorrect). At `0.75`, only `1/50` (`2.0%`) is auto-accepted (`0.0%` accurate — a single False Positive with high explanation stability/consistency). At `0.70`, `4/50` (`8.0%`) are auto-accepted (`75.0%` accurate; `16/17` errors caught; `30/33` correct predictions over-routed). At `0.50`, `48/50` (`96.0%`) are auto-accepted (`64.6%` accurate; `0/17` errors caught).
+- **ETI Effectiveness:** Correct predictions averaged `ETI = 0.6130` (`n=33`), while incorrect predictions averaged `0.6397` (`n=17`; Mann-Whitney `U=227.0`, `p=0.2777`; point-biserial `r=-0.1887`, `p=0.1894`). Binary attack TP (`n=32`, mean `0.6096`) vs FP (`n=3`, mean `0.6999`) yielded `p=0.4455`. **Interpretation:** Because ETI measures explanation quality (fidelity, stability, SHAP–LIME agreement) rather than predictive accuracy, a model can be stably and consistently wrong. In this `n=50` sample, ETI alone is not a statistically significant discriminator of prediction correctness and should be combined with calibrated confidence or uncertainty estimation rather than used solo for automated blocking.
+- **Direct End-to-End Per-Sample Latency (`n=10`, single-sample mode):** Mean directly measured E2E latency is **`377.45 ms`** (median `330.14 ms`, min `290.03 ms`, max `553.48 ms`, p95 `517.21 ms`), versus sum of component means **`377.39 ms`** (overhead difference `0.06 ms`). Gradient SHAP (original + noisy stability pass) accounts for **`81.3%`** (`306.79 ms`), local Hardhat confirmation **`8.9%`** (`33.44 ms`), and LIME **`8.8%`** (`33.35 ms`). Because Hardhat instant-mines locally, multi-node PoA/WAN latency would be substantially higher.
 
 ---
 

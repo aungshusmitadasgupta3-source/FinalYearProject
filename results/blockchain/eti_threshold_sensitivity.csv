@@ -1,0 +1,10 @@
+threshold,total_samples,auto_accepted,human_review_required,auto_acceptance_pct,auto_accepted_correct,auto_accepted_incorrect,auto_accepted_accuracy_pct,incorrect_routed_to_review,correct_routed_to_review,incorrect_capture_rate_pct,correct_over_routed_pct,baseline_overall_accuracy_pct
+0.5,50,48,2,96.0,31,17,64.58,0,2,0.0,6.06,66.0
+0.55,50,45,5,90.0,29,16,64.44,1,4,5.88,12.12,66.0
+0.6,50,30,20,60.0,18,12,60.0,5,15,29.41,45.45,66.0
+0.65,50,14,36,28.0,9,5,64.29,12,24,70.59,72.73,66.0
+0.7,50,4,46,8.0,3,1,75.0,16,30,94.12,90.91,66.0
+0.75,50,1,49,2.0,0,1,0.0,16,33,94.12,100.0,66.0
+0.8,50,1,49,2.0,0,1,0.0,16,33,94.12,100.0,66.0
+0.85,50,1,49,2.0,0,1,0.0,16,33,94.12,100.0,66.0
+0.9,50,0,50,0.0,0,0,,17,33,100.0,100.0,66.0

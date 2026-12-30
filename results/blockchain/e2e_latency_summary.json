@@ -1,0 +1,78 @@
+{
+  "data_source": "actual_e2e_latency_probe_on_real_mlp_r15_and_local_hardhat",
+  "num_samples_measured": 10,
+  "model_checkpoint": "saved_models/mlp/global_model_round_15.pt",
+  "notes": [
+    "Model, dataset, and explainer initialization (one-time startup) are excluded from per-sample latency.",
+    "Off-chain storage writes used an isolated temporary directory to avoid altering existing saved artifacts.",
+    "Blockchain confirmation reflects local Hardhat instant-mining, NOT multi-node PoA/WAN consensus latency.",
+    "Each sample was processed individually (batch size 1), unlike batched SHAP in xai_timing_breakdown.json."
+  ],
+  "components_ms": {
+    "model_inference_ms": {
+      "mean_ms": 0.505,
+      "median_ms": 0.514,
+      "min_ms": 0.257,
+      "max_ms": 0.698,
+      "p95_ms": 0.654
+    },
+    "shap_ms": {
+      "mean_ms": 306.79,
+      "median_ms": 264.11,
+      "min_ms": 224.715,
+      "max_ms": 459.974,
+      "p95_ms": 436.722
+    },
+    "lime_ms": {
+      "mean_ms": 33.347,
+      "median_ms": 33.001,
+      "min_ms": 26.939,
+      "max_ms": 45.75,
+      "p95_ms": 42.028
+    },
+    "eti_ms": {
+      "mean_ms": 0.718,
+      "median_ms": 0.64,
+      "min_ms": 0.454,
+      "max_ms": 1.133,
+      "p95_ms": 1.021
+    },
+    "hashing_ms": {
+      "mean_ms": 0.121,
+      "median_ms": 0.096,
+      "min_ms": 0.07,
+      "max_ms": 0.319,
+      "p95_ms": 0.235
+    },
+    "offchain_storage_ms": {
+      "mean_ms": 2.474,
+      "median_ms": 2.42,
+      "min_ms": 1.78,
+      "max_ms": 3.352,
+      "p95_ms": 3.14
+    },
+    "blockchain_confirm_ms": {
+      "mean_ms": 33.439,
+      "median_ms": 32.761,
+      "min_ms": 27.827,
+      "max_ms": 42.347,
+      "p95_ms": 40.593
+    }
+  },
+  "sum_of_component_means_ms": 377.394,
+  "directly_measured_e2e_ms": {
+    "mean_ms": 377.452,
+    "median_ms": 330.14,
+    "min_ms": 290.033,
+    "max_ms": 553.482,
+    "p95_ms": 517.21
+  },
+  "unmeasured_overhead_ms": {
+    "mean_ms": 0.059,
+    "median_ms": 0.044,
+    "min_ms": 0.032,
+    "max_ms": 0.163,
+    "p95_ms": 0.12
+  },
+  "difference_direct_mean_minus_sum_of_means_ms": 0.058
+}
