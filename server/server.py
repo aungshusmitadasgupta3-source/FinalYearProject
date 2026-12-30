@@ -65,7 +65,7 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
             env_flag = os.environ.get("ENABLE_BLOCKCHAIN_AUDIT", "").strip().lower()
             self.enable_blockchain = env_flag in ("1", "true", "yes")
         else:
-            self.enable_blockchain = bool(enable_blockchain)
+            self.enable_blockchain = enable_blockchain
         self.blockchain_run_id = blockchain_run_id or os.environ.get(
             "BLOCKCHAIN_RUN_ID",
             f"fl_run_{self.model_name}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
@@ -150,7 +150,7 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
                 "kind": "model_update",
                 "model_name": self.model_name,
                 "run_id": self.blockchain_run_id,
-                "round": int(server_round),
+                "round": server_round,
                 "model_path": str(ckpt_path),
                 "sha256": sha256_digest,
                 "storage_mode": self.storage_mode,
@@ -173,11 +173,18 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
             preds = torch.argmax(logits, dim=1).cpu().numpy()
             y_true = y.cpu().numpy()
 
-        acc = accuracy_score(y_true, preds)
-        prec_weighted = precision_score(y_true, preds, average="weighted", zero_division=0)
-        rec_weighted = recall_score(y_true, preds, average="weighted", zero_division=0)
-        f1_weighted = f1_score(y_true, preds, average="weighted", zero_division=0)
-        f1_macro = f1_score(y_true, preds, average="macro", zero_division=0)
+        def _to_scalar_float(value: Union[float, int, np.number, np.ndarray]) -> float:
+            if isinstance(value, np.ndarray):
+                if value.size != 1:
+                    raise ValueError(f"Expected scalar metric, got array of shape {value.shape}")
+                return float(value.item())
+            return float(value)
+
+        acc = _to_scalar_float(accuracy_score(y_true, preds))
+        prec_weighted = _to_scalar_float(precision_score(y_true, preds, average="weighted", zero_division=0))
+        rec_weighted = _to_scalar_float(recall_score(y_true, preds, average="weighted", zero_division=0))
+        f1_weighted = _to_scalar_float(f1_score(y_true, preds, average="weighted", zero_division=0))
+        f1_macro = _to_scalar_float(f1_score(y_true, preds, average="macro", zero_division=0))
 
         print(f"\n[{self.model_name.upper()} | Round {server_round}/{self.num_rounds}] KDDTest+ Evaluation:")
         print(f"  Checkpoint : saved_models/{self.model_name}/global_model_round_{server_round}.pt")
