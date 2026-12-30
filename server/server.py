@@ -173,12 +173,21 @@ class SaveAndEvaluateFedAvg(fl.server.strategy.FedAvg):
             preds = torch.argmax(logits, dim=1).cpu().numpy()
             y_true = y.cpu().numpy()
 
-        def _to_scalar_float(value: Union[float, int, np.number, np.ndarray]) -> float:
+        def _to_scalar_float(value: object) -> float:
+            if isinstance(value, (bool, np.bool_)):
+                raise TypeError(f"Expected numeric scalar metric, got {type(value).__name__}")
             if isinstance(value, np.ndarray):
                 if value.size != 1:
                     raise ValueError(f"Expected scalar metric, got array of shape {value.shape}")
-                return float(value.item())
-            return float(value)
+                scalar = value.item()
+                if isinstance(scalar, (bool, np.bool_)) or not isinstance(
+                    scalar, (int, float, np.integer, np.floating)
+                ):
+                    raise TypeError(f"Expected numeric scalar array element, got {type(scalar).__name__}")
+                return float(scalar)
+            if isinstance(value, (int, float, np.integer, np.floating)):
+                return float(value)
+            raise TypeError(f"Expected numeric scalar metric, got {type(value).__name__}")
 
         acc = _to_scalar_float(accuracy_score(y_true, preds))
         prec_weighted = _to_scalar_float(precision_score(y_true, preds, average="weighted", zero_division=0))
